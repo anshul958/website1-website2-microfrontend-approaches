@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Developer Panel | GATE Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0d0d0d;--surface:#161616;--surface2:#1f1f1f;--accent:#e63946;--accent2:#2a9d8f;--text:#f0f0ea;--muted:#6b7280;--border:#2a2a2a;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+    /* LOGIN */
+    .login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+    .login-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2.5rem;width:100%;max-width:380px;}
+    .login-icon{font-size:2.5rem;margin-bottom:1rem;text-align:center;}
+    .login-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;text-align:center;margin-bottom:0.3rem;}
+    .login-sub{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);text-align:center;margin-bottom:2rem;}
+    .form-label{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted);display:block;margin-bottom:0.4rem;}
+    .form-input{width:100%;padding:0.8rem 1rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:0.9rem;border-radius:4px;outline:none;margin-bottom:1rem;}
+    .form-input:focus{border-color:var(--accent);}
+    .login-btn{width:100%;padding:0.85rem;background:var(--accent);color:white;font-family:'DM Mono',monospace;font-size:0.85rem;border:none;border-radius:4px;cursor:pointer;transition:opacity 0.2s;}
+    .login-btn:hover{opacity:0.85;}
+    .login-err{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent);text-align:center;margin-top:0.8rem;display:none;}
+
+    /* DASHBOARD */
+    .dashboard{display:none;padding:0;}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+    .tb-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;}
+    .tb-logo span{color:var(--accent);}
+    .tb-right{display:flex;align-items:center;gap:1rem;}
+    .tb-tag{font-family:'DM Mono',monospace;font-size:0.68rem;padding:3px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--muted);}
+    .logout-btn{font-family:'DM Mono',monospace;font-size:0.72rem;padding:0.4rem 1rem;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:3px;cursor:pointer;transition:all 0.2s;}
+    .logout-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+    .dash-body{max-width:1100px;margin:0 auto;padding:2rem;}
+    .dash-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;}
+    .dash-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:0.2rem;}
+    .dash-sub{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);}
+
+    .stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+    .scard{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem;}
+    .scard-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:0.2rem;}
+    .scard-lbl{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);}
+    .sv-red{color:var(--accent);} .sv-teal{color:var(--accent2);} .sv-yellow{color:#f59e0b;} .sv-white{color:var(--text);}
+
+    .panel-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+    .panel-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;}
+    .clear-btn{font-family:'DM Mono',monospace;font-size:0.72rem;padding:0.4rem 1rem;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:3px;cursor:pointer;transition:all 0.2s;}
+    .clear-btn:hover{background:var(--accent);color:white;}
+
+    .empty-state{text-align:center;padding:3rem;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--muted);border:1px dashed var(--border);border-radius:6px;}
+    .fb-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:1rem;transition:border-color 0.2s;}
+    .fb-card:hover{border-color:var(--accent2);}
+    .fb-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.8rem;}
+    .fb-meta{display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;}
+    .fb-name{font-weight:600;font-size:0.9rem;}
+    .fb-date{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);}
+    .fb-score-badge{font-family:'DM Mono',monospace;font-size:0.68rem;padding:2px 7px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--accent2);}
+    .fb-stars{color:#f59e0b;font-size:0.9rem;letter-spacing:1px;}
+    .fb-text{font-size:0.88rem;color:var(--muted);line-height:1.6;margin-bottom:0.8rem;}
+    .fb-text.empty-text{font-style:italic;color:#444;}
+    .fb-stats{display:flex;gap:1rem;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);}
+    .fb-st-c{color:var(--accent2);} .fb-st-w{color:var(--accent);} .fb-st-s{color:#f59e0b;}
+    .del-btn{font-family:'DM Mono',monospace;font-size:0.68rem;padding:0.3rem 0.8rem;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:3px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+    .del-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+    .back-link{display:inline-block;margin-top:2rem;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px;}
+    .back-link:hover{color:var(--text);border-color:var(--text);}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">Developer Panel</div>
+    <div class="login-sub">// GATE Hub | Restricted Access</div>
+    <label class="form-label">Password</label>
+    <input class="form-input" type="password" id="pwInput" placeholder="Enter developer password" autocomplete="current-password"/>
+    <button class="login-btn" id="loginBtn">Access Panel →</button>
+    <div class="login-err" id="loginErr">⚠ Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashScreen">
+  <div class="top-bar">
+    <div class="tb-logo">GATE<span>Hub</span> Dev</div>
+    <div class="tb-right">
+      <span class="tb-tag">// developer-only</span>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Feedback Dashboard</div>
+        <div class="dash-sub">// All user feedbacks — only visible here</div>
+      </div>
+    </div>
+
+    <div class="stat-cards" id="statCards"></div>
+
+    <div class="panel-toolbar">
+      <div class="panel-title">All Feedbacks</div>
+      <button class="clear-btn" id="clearAllBtn">🗑 Delete All</button>
+    </div>
+
+    <div id="fbList"></div>
+
+    <a class="back-link" href="../spa-qa/index.html">← Back to Website</a>
+  </div>
+</div>
+
+<script>
+  // ── Config ──────────────────────────────────────────────────
+  // CHANGE THIS PASSWORD before deploying!
+  const DEV_PASSWORD = 'gate2024dev';
+  const STORAGE_KEY  = 'gatehub_feedbacks';
+
+  // ── Auth ────────────────────────────────────────────────────
+  function checkLogin() {
+    return sessionStorage.getItem('dev_logged_in') === 'true';
+  }
+
+  function showDashboard() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashScreen').style.display  = 'block';
+    renderDashboard();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', tryLogin);
+  document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key==='Enter') tryLogin(); });
+
+  function tryLogin() {
+    const val = document.getElementById('pwInput').value;
+    if(val === DEV_PASSWORD) {
+      sessionStorage.setItem('dev_logged_in','true');
+      document.getElementById('loginErr').style.display='none';
+      showDashboard();
+    } else {
+      document.getElementById('loginErr').style.display='block';
+      document.getElementById('pwInput').value='';
+      document.getElementById('pwInput').focus();
+    }
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    sessionStorage.removeItem('dev_logged_in');
+    location.reload();
+  });
+
+  // ── Dashboard ───────────────────────────────────────────────
+  function getFeedbacks() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  }
+
+  function saveFeedbacks(arr) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+
+  function renderDashboard() {
+    const feedbacks = getFeedbacks();
+    const total   = feedbacks.length;
+    const avgStar = total ? (feedbacks.reduce((s,f)=>s+(f.stars||0),0)/total).toFixed(1) : '—';
+    const avgScore= total ? Math.round(feedbacks.reduce((s,f)=>s+(f.score||0),0)/total) : '—';
+    const withText= feedbacks.filter(f=>f.text).length;
+
+    document.getElementById('statCards').innerHTML = `
+      <div class="scard"><div class="scard-val sv-white">${total}</div><div class="scard-lbl">Total Feedbacks</div></div>
+      <div class="scard"><div class="scard-val sv-yellow">${avgStar} ★</div><div class="scard-lbl">Avg Rating</div></div>
+      <div class="scard"><div class="scard-val sv-teal">${avgScore}%</div><div class="scard-lbl">Avg Score</div></div>
+      <div class="scard"><div class="scard-val sv-red">${withText}</div><div class="scard-lbl">With Comments</div></div>`;
+
+    const list = document.getElementById('fbList');
+    if(feedbacks.length===0) {
+      list.innerHTML = `<div class="empty-state">No feedbacks yet. They will appear here once users submit them.</div>`;
+      return;
+    }
+
+    list.innerHTML = feedbacks.map(f=>`
+      <div class="fb-card" data-id="${f.id}">
+        <div class="fb-card-top">
+          <div class="fb-meta">
+            <span class="fb-name">${escHtml(f.name||'Anonymous')}</span>
+            <span class="fb-date">${f.date||''}</span>
+            <span class="fb-score-badge">Score: ${f.score||0}% (${f.grade||'?'})</span>
+            <span class="fb-stars">${f.stars?'★'.repeat(f.stars)+'☆'.repeat(5-f.stars):'No rating'}</span>
+          </div>
+          <button class="del-btn" data-id="${f.id}">Delete</button>
+        </div>
+        <div class="fb-text ${f.text?'':'empty-text'}">${f.text?escHtml(f.text):'(No comment provided)'}</div>
+        <div class="fb-stats">
+          <span class="fb-st-c">✓ ${f.correct||0} correct</span>
+          <span class="fb-st-w">✗ ${f.wrong||0} wrong</span>
+          <span class="fb-st-s">⏭ ${f.skipped||0} skipped</span>
+        </div>
+      </div>`).join('');
+
+    list.querySelectorAll('.del-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const id = parseInt(btn.dataset.id);
+        if(confirm('Delete this feedback?')) {
+          saveFeedbacks(getFeedbacks().filter(f=>f.id!==id));
+          renderDashboard();
+        }
+      });
+    });
+  }
+
+  document.getElementById('clearAllBtn').addEventListener('click',()=>{
+    const feedbacks = getFeedbacks();
+    if(feedbacks.length===0){alert('No feedbacks to delete.');return;}
+    if(confirm(`Delete ALL ${feedbacks.length} feedback(s)? This cannot be undone.`)){
+      localStorage.removeItem(STORAGE_KEY);
+      renderDashboard();
+    }
+  });
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Auto-show dashboard if already logged in this session
+  if(checkLogin()) showDashboard();
+</script>
+</body>
+</html>
